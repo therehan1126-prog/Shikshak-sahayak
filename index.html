@@ -1,0 +1,155 @@
+<title>Shikshak Sahayak</title>
+<h1 style="text-align:center; font-size:28px; color:#0eaff;">Shikshak Sahayak</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shikshak Sahayak</title>
+<style>
+body{background:#001f3f;color:white;font-family:Arial;margin:0;padding:0}
+.container{width:350px;margin:50px auto;background:#ffffff22;padding:20px;border-radius:15px}
+input,button{width:95%;padding:10px;margin:6px 0;border-radius:10px;border:none}
+button{background:#ff9800;color:black;font-weight:bold}
+table{width:100%;background:white;color:black;border-radius:10px;margin-top:10px}
+th,td{padding:8px;text-align:center;border-bottom:1px solid gray}
+</style>
+</head>
+<body>
+
+<!-- SIGNUP -->
+<div id="signupBox" class="container">
+<h2>Signup</h2>
+<input id="sUser" placeholder="Username">
+<input id="sPass" type="password" placeholder="Password">
+<button onclick="signup()">Signup</button>
+<p onclick="showLogin()" style="text-align:center;color:#00eaff;cursor:pointer">Already have account? Login</p>
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox" class="container" style="display:none">
+<h2>Login</h2>
+<input id="lUser" placeholder="Username">   <!-- FIXED -->
+<input id="lPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p onclick="showSignup()" style="text-align:center;color:#00eaff;cursor:pointer">Create new account?</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container" style="display:none">
+<h2>Dashboard</h2>
+<button onclick="showAddStudent()">Add Student</button>
+<button onclick="showStudents()">Students</button>
+<button onclick="showAttendance()">Attendance</button>
+<button onclick="showHomework()">Homework & Project</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- ADD STUDENT FORM -->
+<div id="addStudentBox" class="container" style="display:none">
+<h3>Add Student</h3>
+<input id="stName" placeholder="Student Name">
+<input id="stRoll" placeholder="Roll No">
+<input id="stClass" placeholder="Class">
+<input id="stParent" placeholder="Parent Name">
+<button onclick="addStudent()">Save</button>
+<button onclick="back()">Back</button>
+</div>
+
+<!-- STUDENTS TABLE -->
+<div id="studentsTable" class="container" style="display:none">
+<h3>Students</h3>
+<table id="tbl"></table>
+<button onclick="back()">Back</button>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="attendanceBox" class="container" style="display:none">
+<h3>Attendance</h3>
+<input id="aDate" type="date">
+<input id="aRoll" placeholder="Roll No">
+<select id="aStatus">
+<option>Present</option>
+<option>Absent</option>
+</select>
+<button onclick="markAttendance()">Submit</button>
+<button onclick="back()">Back</button>
+</div>
+
+<!-- HOMEWORK -->
+<div id="hwBox" class="container" style="display:none">
+<h3>Homework & Project</h3>
+<input id="hwTitle" placeholder="Homework Title">
+<input id="hwDate" type="date" placeholder="Submission Date">
+<button onclick="addHW()">Save</button>
+<button onclick="back()">Back</button>
+</div>
+
+<script>
+let currentUser="";
+
+function showLogin(){signupBox.style.display="none";loginBox.style.display="block";}
+function showSignup(){loginBox.style.display="none";signupBox.style.display="block";}
+function back(){hideAll();dashboard.style.display="block";}
+function hideAll(){addStudentBox.style.display=studentsTable.style.display=attendanceBox.style.display=hwBox.style.display="none";}
+
+function signup(){
+let u=sUser.value, p=sPass.value;
+if(!u||!p){alert("Fill all!");return;}
+let users=JSON.parse(localStorage.getItem("users")||"[]");
+if(users.find(x=>x.user==u)){alert("User exists");return;}
+users.push({user:u,pass:p});
+localStorage.setItem("users",JSON.stringify(users));
+alert("Signup Success");
+showLogin();
+}
+
+function login(){
+let u=lUser.value, p=lPass.value;
+let users=JSON.parse(localStorage.getItem("users")||"[]");
+let f=users.find(x=>x.user==u&&x.pass==p);
+if(!f){alert("Wrong login");return;}
+currentUser=u;
+loginBox.style.display="none";
+dashboard.style.display="block";
+}
+function logout(){localStorage.removeItem("currentUser");location.reload();}
+
+function showAddStudent(){hideAll();addStudentBox.style.display="block";}
+function addStudent(){
+let st={n:stName.value,r:stRoll.value,c:stClass.value,p:stParent.value};
+let key="stu_"+currentUser;
+let arr=JSON.parse(localStorage.getItem(key)||"[]");
+arr.push(st);
+localStorage.setItem(key,JSON.stringify(arr));
+alert("Saved");
+}
+
+function showStudents(){hideAll();studentsTable.style.display="block";loadTable();}
+function loadTable(){
+let key="stu_"+currentUser;
+let arr=JSON.parse(localStorage.getItem(key)||"[]");
+let t="<tr><th>Name</th><th>Roll</th><th>Class</th><th>Parent</th></tr>";
+arr.forEach(a=>{t+=`<tr><td>${a.n}</td><td>${a.r}</td><td>${a.c}</td><td>${a.p}</td></tr>`});
+tbl.innerHTML=t;
+}
+
+function showAttendance(){hideAll();attendanceBox.style.display="block";}
+function markAttendance(){
+let key="att_"+currentUser;
+let arr=JSON.parse(localStorage.getItem(key)||"[]");
+arr.push({d:aDate.value,r:aRoll.value,s:aStatus.value});
+localStorage.setItem(key,JSON.stringify(arr));
+alert("Marked");
+}
+
+function showHomework(){hideAll();hwBox.style.display="block";}
+function addHW(){
+let key="hw_"+currentUser;
+let arr=JSON.parse(localStorage.getItem(key)||"[]");
+arr.push({t:hwTitle.value,d:hwDate.value});
+localStorage.setItem(key,JSON.stringify(arr));
+alert("Homework Saved");
+}
+</script>
+</body>
+</html>
